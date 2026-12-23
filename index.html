@@ -136,8 +136,8 @@ details p{padding:0 56px 28px 0;max-width:36em}
 .join .p{font-size:clamp(17px,1.35vw,21px);max-width:25em}
 form{position:relative;display:grid;gap:32px}
 label.f{display:block;font-size:15px}
-input[type=email],select{display:block;width:100%;min-height:58px;padding:6px 0;border:0;border-bottom:1px solid #ffffff80;border-radius:0;background:transparent;color:#fff;font:400 clamp(20px,1.75vw,27px) "Host Grotesk",Arial,sans-serif;letter-spacing:-.02em;transition:border-color .5s}
-input[type=email]:focus,select:focus{outline:0;border-color:var(--glow);box-shadow:0 1px 0 var(--glow)}
+input[type=email],input[type=text],select{display:block;width:100%;min-height:58px;padding:6px 0;border:0;border-bottom:1px solid #ffffff80;border-radius:0;background:transparent;color:#fff;font:400 clamp(20px,1.75vw,27px) "Host Grotesk",Arial,sans-serif;letter-spacing:-.02em;transition:border-color .5s}
+input[type=email]:focus,input[type=text]:focus,select:focus{outline:0;border-color:var(--glow);box-shadow:0 1px 0 var(--glow)}
 select{appearance:none;cursor:pointer}option{color:var(--ink);font-size:16px}
 input[type=email]::placeholder{color:#9d95a0;opacity:1}
 fieldset{border:0;margin:0;padding:0}legend{font-size:15px;padding:0;margin-bottom:14px}
@@ -146,6 +146,7 @@ fieldset{border:0;margin:0;padding:0}legend{font-size:15px;padding:0;margin-bott
 .opts input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
 .opts span{display:flex;align-items:center;min-height:48px;padding:0 20px;border:1px solid #ffffff80;border-radius:99px;transition:background .5s,color .5s}
 .opts input:checked+span{background:#fff;color:var(--ink)}.opts input:focus-visible+span{outline:2px solid var(--glow);outline-offset:3px}
+.trap{position:absolute!important;left:-9999px;width:1px!important}
 form .btn{min-height:62px;font-size:18px}
 #msg{min-height:27px}
 footer{background:var(--night);color:#b9b0ba;padding:0 var(--pad);overflow:hidden;font-size:15px}
@@ -246,7 +247,7 @@ kbd{font:500 .85em "Host Grotesk",Arial,sans-serif;border:1px solid #ffffff80;bo
     <details open><summary>Can I download it today?</summary><p>No. The demos on this page are real, but the Mac app hasn't been built. We want to know that enough people would use it first.</p></details>
     <details><summary>Don't free tools already do this?</summary><p>Partly. There are good free and low-cost Mac tools for measuring, picking colors and copying text. Tapeline's bet is that web work deserves one that gives you all of it at once, with contrast built in. If your current tools are enough, tell us that in the form.</p></details>
     <details><summary>Will it be a subscription?</summary><p>That isn't the plan. We're testing one price, $19, paid once.</p></details>
-    <details><summary>What happens to my email?</summary><p>We'll use it to tell you about Tapeline, including if we decide not to build it.</p></details>
+    <details><summary>What happens to my email?</summary><p>We'll use it to tell you about Tapeline, including if we decide not to build it. Your answers are collected through Formspree, our form service.</p></details>
   </div>
 </section>
 
@@ -255,13 +256,17 @@ kbd{font:500 .85em "Host Grotesk",Arial,sans-serif;border:1px solid #ffffff80;bo
 <section class="join" id="join"><div class="lines"></div>
   <div class="rv"><h2>Yours once, for</h2><div class="price">$19</div>
     <p class="p">That's the price we have in mind. You pay nothing today, and an honest "no" helps us as much as a "yes".</p></div>
-  <form id="form">
+  <form id="form" action="https://formspree.io/f/myejbjaw" method="POST">
+    <input type="hidden" name="_subject" value="Tapeline waitlist signup">
+    <input class="trap" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
     <label class="f" for="email">Email<input id="email" name="email" type="email" autocomplete="email" placeholder="you@studio.com" required></label>
     <label class="f" for="role">What do you do?<select id="role" name="role" required><option value="">Choose one</option><option>Web designer</option><option>Developer</option><option>Designer and developer</option><option>QA or accessibility</option><option>Something else</option></select></label>
+    <label class="f" for="uses">What do you use for this today?<select id="uses" name="uses_now" required><option value="">Choose one</option><option>Browser dev tools</option><option>Shottr</option><option>CleanShot X</option><option>PixelSnap or xScope</option><option>Vorssaint</option><option>A few different apps</option><option>Nothing yet</option><option>I don't use a Mac</option></select></label>
+    <label class="f" for="pain">What annoys you most about it? (optional)<input id="pain" name="pain_point" type="text" maxlength="500" autocomplete="off"></label>
     <fieldset><legend>Would you pay $19 for it?</legend><div class="opts">
-      <label><input type="radio" name="price" value="yes" required><span>Yes</span></label>
-      <label><input type="radio" name="price" value="cheaper"><span>If it cost less</span></label>
-      <label><input type="radio" name="price" value="no"><span>No</span></label></div></fieldset>
+      <label><input type="radio" name="would_pay_19" value="yes" required><span>Yes</span></label>
+      <label><input type="radio" name="would_pay_19" value="cheaper"><span>If it cost less</span></label>
+      <label><input type="radio" name="would_pay_19" value="no"><span>No</span></label></div></fieldset>
     <button class="btn" type="submit">Join the waitlist</button>
     <div id="msg" role="status"></div>
   </form>
@@ -275,8 +280,8 @@ kbd{font:500 .85em "Host Grotesk",Arial,sans-serif;border:1px solid #ffffff80;bo
 
 <script>
 {
-// Paste your form service URL here (for example a Formspree endpoint). Signups are not saved until you do.
-const ENDPOINT = "";
+// Waitlist signups go to this Formspree form.
+const ENDPOINT = "https://formspree.io/f/myejbjaw";
 
 const $ = id => document.getElementById(id), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
@@ -449,10 +454,9 @@ document.addEventListener("click", async e => {
 /* ---------- waitlist ---------- */
 $("form").addEventListener("submit", async e => {
   e.preventDefault(); const f = e.target, btn = f.querySelector("button"), msg = $("msg");
-  if (!ENDPOINT) { msg.textContent = "Signups aren't open yet, so your email was not saved."; return; }
   btn.disabled = true; msg.textContent = "Sending…";
-  try { const r = await fetch(ENDPOINT, { method: "POST", headers: { Accept: "application/json" }, body: new FormData(f) }); if (!r.ok) throw 0; f.reset(); msg.textContent = "You're on the list. Thank you."; }
-  catch { msg.textContent = "That didn't go through. Please try again."; }
+  try { const r = await fetch(ENDPOINT, { method: "POST", headers: { Accept: "application/json" }, body: new FormData(f) }); if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error((d.errors || []).map(x => x.field === "email" ? "Please check your email address." : "").find(Boolean) || ""); } f.reset(); msg.textContent = "You're on the list. Thank you."; }
+  catch (err) { msg.textContent = err.name === "Error" && err.message || "That didn't go through. Please try again."; }
   btn.disabled = false;
 });
 for (const a of document.querySelectorAll('a[href^="#"]')) a.addEventListener("click", e => { if (on) return; e.preventDefault(); $(a.hash.slice(1)).scrollIntoView({ behavior: calm ? "auto" : "smooth" }); });
