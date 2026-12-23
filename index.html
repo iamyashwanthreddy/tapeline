@@ -149,6 +149,26 @@ fieldset{border:0;margin:0;padding:0}legend{font-size:15px;padding:0;margin-bott
 .trap{position:absolute!important;left:-9999px;width:1px!important}
 form .btn{min-height:62px;font-size:18px}
 #msg{min-height:27px}
+form[hidden],#done[hidden]{display:none}
+/* signed up: tick draws, light bursts, words settle */
+#done{--ok:#62d69c;position:relative;display:grid;align-content:center;justify-items:start;gap:18px;outline:0}
+.tick{position:relative;width:132px;height:132px;margin-bottom:12px}
+.tick svg{position:relative;display:block;width:100%;height:100%;overflow:visible}
+.tick circle,.tick path{fill:none;stroke:var(--ok);stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 2;stroke-dashoffset:0}
+.tick circle{stroke-width:3;transform:rotate(-90deg);transform-origin:center;animation:draw .9s var(--ease) both}
+.tick path{stroke-width:6;animation:draw .55s .5s cubic-bezier(.6,0,.2,1) both}
+.tick::before,.tick::after{content:"";position:absolute;inset:0;border-radius:50%;opacity:0}
+.tick::before{background:radial-gradient(circle,#62d69c59,#62d69c00 70%);animation:halo 1.6s .55s ease-out both}
+.tick::after{border:2px solid var(--ok);animation:ripple 1.5s .7s ease-out both}
+.tick i{position:absolute;left:50%;top:50%;width:var(--d);height:var(--d);margin:calc(var(--d)/-2);border-radius:50%;background:var(--c);opacity:0;animation:spark 1.5s .72s cubic-bezier(.1,.7,.3,1) both}
+#done h3{font-size:clamp(38px,4vw,68px);animation:settle 1.1s .85s var(--ease) both}
+#done p{font-size:clamp(17px,1.35vw,21px);max-width:23em;animation:settle 1.1s 1s var(--ease) both}
+#done .btn{margin-top:10px;min-height:54px;font-size:17px;animation:settle 1.1s 1.15s var(--ease) both}
+@keyframes draw{from{stroke-dashoffset:1.1}}
+@keyframes halo{0%{transform:scale(.5)}35%{opacity:1}to{opacity:0;transform:scale(2.6)}}
+@keyframes ripple{0%{opacity:.8}to{opacity:0;transform:scale(1.9)}}
+@keyframes spark{0%{opacity:0;transform:none}12%{opacity:1}to{opacity:0;transform:translate(var(--x),var(--y)) scale(.3)}}
+@keyframes settle{from{opacity:0;transform:translateY(26px)}}
 footer{background:var(--night);color:#b9b0ba;padding:0 var(--pad);overflow:hidden;font-size:15px}
 .mark{white-space:nowrap;line-height:.8;margin-top:28px;padding-bottom:.02em}
 .mark span{display:inline-block;padding:.08em .04em .2em 0;margin-bottom:-.24em;background:linear-gradient(#ffd9bf 10%,#b8686a 52%,#2c2530 84%);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -270,6 +290,12 @@ kbd{font:500 .85em "Host Grotesk",Arial,sans-serif;border:1px solid #ffffff80;bo
     <button class="btn" type="submit">Join the waitlist</button>
     <div id="msg" role="status"></div>
   </form>
+  <div id="done" tabindex="-1" hidden>
+    <div class="tick" aria-hidden="true"><svg viewBox="0 0 132 132"><circle cx="66" cy="66" r="62" pathLength="1"/><path d="M41 68 59 86 93 49" pathLength="1"/></svg></div>
+    <h3>You're on the list</h3>
+    <p>We'll email you when there's news, even if we decide not to build it. Know someone else who builds websites?</p>
+    <button class="btn" id="share" type="button">Copy the link</button>
+  </div>
 </section>
 </main>
 <footer><p>Tapeline is a proposed app for macOS, not affiliated with Apple.</p><div class="mark" id="word" aria-hidden="true"><span data-l>Tapeline</span></div></footer>
@@ -452,10 +478,26 @@ document.addEventListener("click", async e => {
 }, true);
 
 /* ---------- waitlist ---------- */
+function celebrate(form) {
+  const done = $("done"), tick = done.querySelector(".tick"), colors = ["#62d69c", "#ffc9a3", "#ffd9bf", "#e8663f"];
+  done.style.minHeight = form.offsetHeight + "px"; // keep the page from jumping
+  for (let i = 0; i < 18; i++) {
+    const p = document.createElement("i"), a = i / 18 * Math.PI * 2 + Math.random() * .25, d = 92 + Math.random() * 62;
+    for (const [k, v] of [["--x", Math.cos(a) * d + "px"], ["--y", Math.sin(a) * d + "px"], ["--d", 5 + Math.random() * 6 + "px"], ["--c", colors[i % 4]]]) p.style.setProperty(k, v);
+    tick.append(p);
+  }
+  form.hidden = true; done.hidden = false; done.focus({ preventScroll: true });
+  const t = tick.getBoundingClientRect(); if (t.top < 20 || t.bottom > innerHeight - 200) done.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "center" });
+}
+$("share").addEventListener("click", async e => {
+  const b = e.currentTarget, url = location.origin + location.pathname;
+  try { await navigator.clipboard.writeText(url); b.textContent = "Link copied"; } catch { b.textContent = url.replace(/^https?:\/\//, ""); }
+  setTimeout(() => b.textContent = "Copy the link", 2200);
+});
 $("form").addEventListener("submit", async e => {
   e.preventDefault(); const f = e.target, btn = f.querySelector("button"), msg = $("msg");
   btn.disabled = true; msg.textContent = "Sending…";
-  try { const r = await fetch(ENDPOINT, { method: "POST", headers: { Accept: "application/json" }, body: new FormData(f) }); if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error((d.errors || []).map(x => x.field === "email" ? "Please check your email address." : "").find(Boolean) || ""); } f.reset(); msg.textContent = "You're on the list. Thank you."; }
+  try { const r = await fetch(ENDPOINT, { method: "POST", headers: { Accept: "application/json" }, body: new FormData(f) }); if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error((d.errors || []).map(x => x.field === "email" ? "Please check your email address." : "").find(Boolean) || ""); } f.reset(); msg.textContent = ""; celebrate(f); }
   catch (err) { msg.textContent = err.name === "Error" && err.message || "That didn't go through. Please try again."; }
   btn.disabled = false;
 });
